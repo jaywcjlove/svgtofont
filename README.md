@@ -540,6 +540,8 @@ Create font class name prefix, default value font name.
 
 Create CSS/LESS files, default `true`.
 
+Use `css: { fontDisplay: 'block' }` to add `font-display: block;` to the generated `@font-face` rule without a custom template. Omit `fontDisplay` to leave the descriptor out.
+
 ```ts
 type CSSOptions = {
   /**
@@ -554,6 +556,10 @@ type CSSOptions = {
    * Setting font size.
    */
   fontSize?: string | boolean;
+  /**
+   * Set the font-display descriptor in @font-face. Omitted by default.
+   */
+  fontDisplay?: 'auto' | 'block' | 'swap' | 'fallback' | 'optional';
   /**
    * Set the path in the css file
    * https://github.com/jaywcjlove/svgtofont/issues/48#issuecomment-739547189

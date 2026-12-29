@@ -277,7 +277,7 @@ export default async (options: SvgToFontOptions = {}) => {
 
   const excludeFormat = options.excludeFormat || [];
 
-  const fontSizeOpt = typeof options.css !== 'boolean' && options.css.fontSize;
+  const fontSizeOpt = typeof options.css === 'object' && (options.css?.fontSize ?? false);
   const fontSize = typeof fontSizeOpt === 'boolean' ? (fontSizeOpt === true ? 'font-size: 16px;' : '') : `font-size: ${fontSizeOpt};`;
   // If you generate a font you need to generate a style.
   if (options.website && !options.css) options.css = true;
@@ -435,10 +435,10 @@ export default async (options: SvgToFontOptions = {}) => {
     if (options.css) {
       const styleTemplatePath = options.styleTemplates || path.resolve(sourceDir, 'styles')
       const outDir = typeof options.css === 'object' ? options.css.output || options.dist : options.dist;
-      const hasTimestamp = typeof options.css === 'object' ? options.css.hasTimestamp : true;
-
       const cssOptions = typeof options.css === 'object' ? options.css : {};
-      const fontFamilyString = generateFontFaceCSS(options.fontName, cssOptions.cssPath || "", Date.now(), excludeFormat, hasTimestamp);
+      const fontFamilyString = generateFontFaceCSS(
+        options.fontName, cssOptions.cssPath || "", Date.now(), excludeFormat, cssOptions.hasTimestamp, cssOptions.fontDisplay,
+      );
 
       await copyTemplate(styleTemplatePath, outDir, {
         fontname: options.fontName,
