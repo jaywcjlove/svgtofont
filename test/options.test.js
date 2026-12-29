@@ -143,6 +143,7 @@ describe('font helpers', () => {
     expect(named).not.toContain('.svg');
 
     const plain = generateFontFaceCSS('ic', '', 9, ['eot'], false);
+    expect(plain).not.toContain('font-display:');
     expect(plain).not.toContain('?t=');
     expect(plain).not.toContain('.eot');
     expect(plain).toContain(".ttf') format('truetype')");
@@ -152,6 +153,17 @@ describe('font helpers', () => {
 
     const none = generateFontFaceCSS('ic', 'fonts/', 1, ['eot', 'woff', 'woff2', 'ttf', 'svg'], false);
     expect(none).toBe('  font-family: "ic";\n  src: ;');
+  });
+
+  it.each(['auto', 'block', 'swap', 'fallback', 'optional'])('supports font-display: %s', (value) => {
+    const css = generateFontFaceCSS('ic', '/fonts/', 9, [], 'v1', value);
+    expect(css).toContain(`font-display: ${value};`);
+    expect(css).toContain('/fonts/ic.woff2?t=v1');
+  });
+
+  it('ignores unsupported font-display values from JavaScript config', () => {
+    const css = generateFontFaceCSS('ic', '', 9, [], false, 'invalid');
+    expect(css).not.toContain('font-display:');
   });
 
   it('copies only the included template files', async () => {
@@ -257,6 +269,30 @@ describe('svgtofont options', () => {
     log.disabled = false;
     await Promise.all(roots.splice(0).map((dir) => fs.remove(dir)));
   });
+
+  it('applies css.fontDisplay inside @font-face in every built-in stylesheet', async () => {
+    const root = tempDir();
+    const src = path.join(root, 'svg');
+    const dist = path.join(root, 'dist');
+    await fs.ensureDir(src);
+    await fs.writeFile(path.join(src, 'git.svg'), PATH_SVG);
+    process.chdir(root);
+
+    await svgtofont({
+      src,
+      dist,
+      fontName: 'ic',
+      css: { fontDisplay: 'block' },
+      excludeFormat: ['eot', 'woff', 'woff2', 'symbol.svg'],
+      log: false,
+    });
+
+    for (const ext of ['css', 'less', 'module.less', 'scss', 'styl']) {
+      const style = await fs.readFile(path.join(dist, `ic.${ext}`), 'utf8');
+      expect(style).toMatch(/@font-face\s*\{[^}]*font-display: block;/);
+      expect(style).not.toContain('font-size: undefined');
+    }
+  }, 30000);
 
   it('builds multicolor icons, components, and a demo site', async () => {
     const root = tempDir();

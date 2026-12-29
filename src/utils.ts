@@ -382,6 +382,8 @@ export function createSvgSymbol(options: SvgToFontOptions = {}) {
   });
 };
 
+const fontDisplayValues = ['auto', 'block', 'swap', 'fallback', 'optional'] as const;
+
 export type CSSOptions = {
   /**
    * Output the css file to the specified directory
@@ -395,6 +397,10 @@ export type CSSOptions = {
    * Setting font size.
    */
   fontSize?: string | boolean;
+  /**
+   * Set the font-display descriptor in @font-face. Omitted by default.
+   */
+  fontDisplay?: (typeof fontDisplayValues)[number];
   /**
    * Set the path in the css file
    * https://github.com/jaywcjlove/svgtofont/issues/48#issuecomment-739547189
@@ -462,7 +468,14 @@ export function createHTML(templatePath: string, data: Record<string, any>): str
   });
 };
 
-export function generateFontFaceCSS(fontName: string, cssPath: string, timestamp: number, excludeFormat: string[], hasTimestamp: boolean | string = true): string {
+export function generateFontFaceCSS(
+  fontName: string,
+  cssPath: string,
+  timestamp: number,
+  excludeFormat: string[],
+  hasTimestamp: boolean | string = true,
+  fontDisplay?: CSSOptions['fontDisplay'],
+): string {
   const timestamString = hasTimestamp === true ? `?t=${timestamp}` : (typeof hasTimestamp == 'string' ? `?t=${hasTimestamp}` : undefined);
   const formats = [
     { ext: 'eot', format: 'embedded-opentype', ieFix: true },
@@ -472,6 +485,9 @@ export function generateFontFaceCSS(fontName: string, cssPath: string, timestamp
     { ext: 'svg', format: 'svg' }
   ];
   let cssString = `  font-family: "${fontName}";\n`;
+  if (fontDisplay && fontDisplayValues.includes(fontDisplay)) {
+    cssString += `  font-display: ${fontDisplay};\n`;
+  }
   if (!excludeFormat.includes('eot')) {
     cssString += `  src: url('${cssPath}${fontName}.eot${timestamString || ''}'); /* IE9*/\n`;
   }
