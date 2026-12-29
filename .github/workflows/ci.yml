@@ -10,8 +10,8 @@ jobs:
       contents: write
       id-token: write
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 24
           registry-url: 'https://registry.npmjs.org'
@@ -40,7 +40,7 @@ jobs:
               target: __blank
           EOF
 
-      - run: npm install idoc@1 -g
+      - run: npm install idoc@2 -g
       - run: idoc --output coverage
 
       # - name: Converts Markdown to HTML
