@@ -67,8 +67,8 @@
     {% if _type === 'font-class' %}
     .icons ul li.class-icon { font-size: 21px; line-height: 21px; padding-bottom: 20px; }
     .icons ul li.class-icon p{ font-size: 12px; }
-    .icons ul li.class-icon [class^="{{ classNamePrefix }}-"]{ font-size: 26px; }
-    .icons ul li.class-icon [class^="{{ classNamePrefix }}-"] [class^="path"]::before {
+    .icons ul li.class-icon [class^="{{ classNamePrefix }}{{ delimiter }}"]{ font-size: 26px; }
+    .icons ul li.class-icon [class^="{{ classNamePrefix }}{{ delimiter }}"] [class^="path"]::before {
       font-family: '{{ fontname }}' !important;
     }
     {% elif _type === 'unicode' %}
