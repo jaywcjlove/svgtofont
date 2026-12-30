@@ -2,7 +2,7 @@
 {{fontFamily}}
 }
 
-{% if nameAsUnicode %}.{{prefix}}{% else %}[class^="{{prefix}}-"], [class*=" {{prefix}}-"]{% endif %} {
+{% if nameAsUnicode %}.{{prefix}}{% else %}[class^="{{prefix}}{{delimiter}}"], [class*=" {{prefix}}{{delimiter}}"]{% endif %} {
   font-family: '{{fontname}}' !important;{{fontSize}}
   font-style:normal;
   -webkit-font-smoothing: antialiased;
@@ -10,8 +10,8 @@
 }
 
 {% if hasMulticolor %}
-[class^="{{prefix}}-"] [class^="path"]::before,
-[class*=" {{prefix}}-"] [class^="path"]::before {
+[class^="{{prefix}}{{delimiter}}"] [class^="path"]::before,
+[class*=" {{prefix}}{{delimiter}}"] [class^="path"]::before {
   font-family: '{{fontname}}' !important;
   font-style: normal;
   -webkit-font-smoothing: antialiased;

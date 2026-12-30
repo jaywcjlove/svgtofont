@@ -259,15 +259,16 @@ export async function createTypescript(options: Omit<SvgToFontOptions, 'typescri
   const { extension = 'd.ts', enumName = uppercaseFontName } = tsOptions;
   const DIST_PATH = path.join(options.dist, `${options.fontName}.${extension}`);
   const fileNames = listIconFiles(options.src).map(icon => icon.name);
+  const prefix = `${options.classNamePrefix}${options.symbolNameDelimiter ?? '-'}`;
   await fs.writeFile(
     DIST_PATH,
     [
       `export enum ${enumName} {`,
-      ...fileNames.map(name => `  ${toEnumMember(name)} = "${options.classNamePrefix}-${name}",`),
+      ...fileNames.map(name => `  ${toEnumMember(name)} = "${prefix}${name}",`),
       '}',
-      `export type ${enumName}Classname = ${fileNames.map(name => `"${options.classNamePrefix}-${name}"`).join(' | ')}`,
+      `export type ${enumName}Classname = ${fileNames.map(name => `"${prefix}${name}"`).join(' | ')}`,
       `export type ${enumName}Icon = ${fileNames.map(name => `"${name}"`).join(' | ')}`,
-      `export const ${enumName}Prefix = "${options.classNamePrefix}-"`,
+      `export const ${enumName}Prefix = "${prefix}"`,
     ].join('\n'),
   );
   log.log(`${color.green('SUCCESS')} Created ${DIST_PATH}`);
@@ -364,7 +365,7 @@ export function createSvgSymbol(options: SvgToFontOptions = {}) {
       const svgNode = $(file);
       const symbolNode = $("<symbol></symbol>");
       symbolNode.attr("viewBox", svgNode.attr("viewBox"));
-      symbolNode.attr("id", `${options.classNamePrefix}-${name}`);
+      symbolNode.attr("id", `${options.classNamePrefix}${options.symbolNameDelimiter ?? '-'}${name}`);
       symbolNode.append(svgNode.html());
       $('svg').append(symbolNode);
     });

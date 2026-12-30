@@ -448,6 +448,7 @@ export default async (options: SvgToFontOptions = {}) => {
         fontSize: fontSize,
         timestamp: new Date().getTime(),
         prefix,
+        delimiter: options.symbolNameDelimiter,
         fontFamily: fontFamilyString,
         nameAsUnicode: options.useNameAsUnicode,
         hasMulticolor: options.multicolor && Object.keys(multicolorMap).length > 0,
@@ -478,6 +479,7 @@ export default async (options: SvgToFontOptions = {}) => {
       const tempData: SvgToFontOptions['website'] & {
         fontname: string;
         classNamePrefix: string;
+        delimiter: string;
         _type: string;
         _link: string;
         _IconHtml: string;
@@ -491,6 +493,7 @@ export default async (options: SvgToFontOptions = {}) => {
         ...options.website,
         fontname: options.fontName,
         classNamePrefix: options.classNamePrefix,
+        delimiter: options.symbolNameDelimiter,
         _type: 'font-class',
         _link: `${(options.css && typeof options.css !== 'boolean' && options.css.fileName) || options.fontName}.css`,
         _IconHtml: cssIconHtml.join(''),

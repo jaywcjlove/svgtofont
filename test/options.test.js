@@ -270,6 +270,42 @@ describe('svgtofont options', () => {
     await Promise.all(roots.splice(0).map((dir) => fs.remove(dir)));
   });
 
+  it('uses symbolNameDelimiter for every class name and symbol id', async () => {
+    const root = tempDir();
+    const src = path.join(root, 'svg');
+    const dist = path.join(root, 'dist');
+    await fs.ensureDir(src);
+    await fs.writeFile(path.join(src, 'git.svg'), PATH_SVG);
+    await fs.writeFile(path.join(src, 'heart.svg'), HEART_SVG);
+    process.chdir(root);
+
+    await svgtofont({
+      src,
+      dist,
+      fontName: 'ic',
+      symbolNameDelimiter: '__',
+      log: false,
+      css: true,
+      multicolor: true,
+      typescript: true,
+      website: { links: [] },
+    });
+
+    const read = (file) => fs.readFile(path.join(dist, file), 'utf8');
+    for (const file of ['ic.css', 'ic.less', 'ic.module.less', 'ic.scss', 'ic.styl']) {
+      const css = await read(file);
+      expect(css).toContain('[class^="ic__"], [class*=" ic__"] {');
+      expect(css).toContain('.ic__git::before');
+      expect(css).not.toContain('"ic-"');
+    }
+    expect(await read('index.html')).toContain('[class^="ic__"]{');
+    expect(await read('symbol.html')).toContain('ic.symbol.svg#ic__git');
+    expect(await read('ic.symbol.svg')).toContain('id="ic__git"');
+    const types = await read('ic.d.ts');
+    expect(types).toContain('Git = "ic__git"');
+    expect(types).toContain('Prefix = "ic__"');
+  }, 30000);
+
   it('applies css.fontDisplay inside @font-face in every built-in stylesheet', async () => {
     const root = tempDir();
     const src = path.join(root, 'svg');
