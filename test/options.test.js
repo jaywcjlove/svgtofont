@@ -620,6 +620,28 @@ describe('svgtofont options', () => {
     expect(await fs.pathExists(path.join(dist, 'index.html'))).toBe(false);
   }, 30000);
 
+  it('uses the svgo options for the path json', async () => {
+    const root = tempDir();
+    const src = path.join(root, 'svg');
+    const dist = path.join(root, 'dist');
+    await fs.ensureDir(src);
+    await fs.writeFile(path.join(src, 'git.svg'), PATH_SVG.replace('M2 2', 'M2.1234 2'));
+    process.chdir(root);
+
+    await svgtofont({
+      src,
+      dist,
+      fontName: 'ic',
+      log: false,
+      css: false,
+      outSVGPath: true,
+      svgoOptions: { floatPrecision: 1, plugins: ['convertPathData'] },
+    });
+
+    const { git } = await fs.readJSON(path.join(dist, 'ic.json'));
+    expect(git[0]).toMatch(/^M2\.1 2/);
+  }, 30000);
+
   it('rethrows when the sources directory cannot be read', async () => {
     const root = tempDir();
     const messages = [];

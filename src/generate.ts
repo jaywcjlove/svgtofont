@@ -28,7 +28,7 @@ async function buildPathsObject(files: IconFile[], options: SvgToFontOptions = {
       const svg = fs.readFileSync(filePath, 'utf-8');
       const pathStrings = optimize(svg, {
         path: filePath,
-        ...options,
+        ...svgoOptions,
         plugins: [
           'convertTransform',
           ...(svgoOptions.plugins || [])
