@@ -1,6 +1,7 @@
 import fs from 'fs-extra';
 import path from 'path';
 import { optimize } from 'svgo';
+import { load } from 'cheerio';
 import { listIconFiles, toPascalCase, type IconFile } from './utils.js';
 import { type SvgToFontOptions } from './index.js';
 
@@ -41,9 +42,18 @@ async function buildPathsObject(files: IconFile[], options: SvgToFontOptions = {
   );
 }
 
-const reactSource = (name: string, size: string, fontName: string, source: string) => `import React from 'react';
+/** The size of the drawing area of an icon, from the source file because `svgoOptions` can remove the `viewBox`. */
+function getViewBox(svg: string) {
+  const root = load(svg, { xmlMode: true })('svg').first();
+  const viewBox = root.attr('viewBox');
+  if (viewBox) return viewBox.trim().split(/[\s,]+/).join(' ');
+  const [width, height] = [root.attr('width'), root.attr('height')].map((size) => /^[\d.]+(px)?$/.test(size) && parseFloat(size));
+  return width && height ? `0 0 ${width} ${height}` : '0 0 20 20';
+}
+
+const reactSource = (name: string, size: string, fontName: string, viewBox: string, source: string) => `import React from 'react';
 export const ${name} = props => (
-  <svg viewBox="0 0 20 20" ${size ? `width="${size}" height="${size}"` : ''} {...props} className={\`${fontName} \${props.className ? props.className : ''}\`}>${source}</svg>
+  <svg viewBox="${viewBox}" ${size ? `width="${size}" height="${size}"` : ''} {...props} className={\`${fontName} \${props.className ? props.className : ''}\`}>${source}</svg>
 );
 `;
 
@@ -92,7 +102,7 @@ async function outputReactFile(files: IconFile[], options: SvgToFontOptions = {}
       const outDistPath = path.join(options.dist, 'react', `${name}.js`);
       const pathStrings = str.map((d, i) => `<path d=${d} fillRule="evenodd" />`);
       const comName = isNaN(Number(name.charAt(0))) ? name : toPascalCase(fontName) + name;
-      fs.outputFileSync(outDistPath, reactSource(comName, fontSize, fontName, pathStrings.join(',\n')));
+      fs.outputFileSync(outDistPath, reactSource(comName, fontSize, fontName, getViewBox(svg), pathStrings.join(',\n')));
       fs.outputFileSync(outDistPath.replace(/\.js$/, '.d.ts'), reactTypeSource(comName));
       return `export * from './${name}';`;
     }),
@@ -192,14 +202,14 @@ async function outputVueFile(files: IconFile[], options: SvgToFontOptions = {}) 
       const outDistPath = path.join(options.dist, 'vue', `${name}.js`);
       const pathStrings = str.map((d, i) => `<path d=${d} fillRule="evenodd" />`);
       const comName = isNaN(Number(name.charAt(0))) ? name : toPascalCase(fontName) + name;
-      fs.outputFileSync(outDistPath, vueSource(comName, fontSize, fontName, pathStrings.join(',\n')));
+      fs.outputFileSync(outDistPath, vueSource(comName, fontSize, fontName, getViewBox(svg), pathStrings.join(',\n')));
       fs.outputFileSync(outDistPath.replace(/\.js$/, '.d.ts'), vueTypeSource(comName));
       return `export * from './${name}';`;
     }),
   );
 }
 
-const vueSource = (name: string, size: string, fontName: string, source: string) => `import { defineComponent, h } from 'vue';
+const vueSource = (name: string, size: string, fontName: string, viewBox: string, source: string) => `import { defineComponent, h } from 'vue';
 
 export const ${name} = defineComponent({
   name: '${name}',
@@ -213,7 +223,7 @@ export const ${name} = defineComponent({
     return () => h(
       'svg',
       {
-        viewBox: '0 0 20 20',
+        viewBox: '${viewBox}',
         ${size ? `width: '${size}', height: '${size}',` : ''}
         class: \`${fontName} \${props.class}\`,
         ...attrs
