@@ -12,7 +12,7 @@ export const Stylelint = defineComponent({
     return () => h(
       'svg',
       {
-        viewBox: '0 0 20 20',
+        viewBox: '0 0 256 245',
         
         class: `svgtofont ${props.class}`,
         ...attrs

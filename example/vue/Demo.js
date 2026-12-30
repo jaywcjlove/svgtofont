@@ -12,7 +12,7 @@ export const Demo = defineComponent({
     return () => h(
       'svg',
       {
-        viewBox: '0 0 20 20',
+        viewBox: '0 0 24 24',
         
         class: `svgtofont ${props.class}`,
         ...attrs
