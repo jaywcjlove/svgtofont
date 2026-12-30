@@ -112,6 +112,16 @@ describe('analyzeSvgColors', () => {
     expect(green.elements[0]).toContain('scale(2)');
     expect(green.elements[0]).not.toContain('fill=');
 
+    const inherited = analyzeSvgColors(`<svg xmlns="http://www.w3.org/2000/svg" fill="red">
+      <path d="M0 0h1v1H0z"/>
+      <g><path d="M1 0h1v1H1z"/></g>
+      <path fill="blue" d="M2 0h1v1H2z"/>
+    </svg>`);
+    expect(inherited.colorGroups.map((group) => [group.color, group.elements.length])).toEqual([
+      ['#ff0000', 2],
+      ['#0000ff', 1],
+    ]);
+
     const bare = analyzeSvgColors('<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0h1v1H0z"/></svg>');
     expect(bare.isMulticolor).toBe(false);
     expect(bare.viewBox).toBe('0 0 24 24');

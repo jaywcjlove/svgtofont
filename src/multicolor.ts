@@ -105,12 +105,9 @@ export function resolveEffectiveFill($: CheerioAPI, $el: Cheerio<AnyNode>): stri
     return fill;
   }
 
-  // Walk up parent <g> elements
+  // Walk up the parent <g> elements and the <svg> itself
   let $parent = $el.parent();
   while ($parent.length > 0) {
-    const tagName = ($parent[0] as any)?.tagName || ($parent[0] as any)?.name;
-    if (tagName === 'svg') break;
-
     const parentFill = $parent.attr('fill');
     if (parentFill !== undefined && parentFill !== null) {
       return parentFill;
