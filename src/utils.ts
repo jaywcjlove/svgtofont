@@ -33,7 +33,7 @@ export function createSVG(options: SvgToFontOptions = {}): Promise<CreateSVGResu
   const tempDir = options.multicolor ? path.join(options.dist, '.multicolor-tmp') : null;
   if (tempDir) fs.ensureDirSync(tempDir);
 
-  return new Promise(async (resolve, reject) => {
+  return new Promise((resolve, reject) => {
     const fontStream = new SVGIcons2SVGFontStream({
       ...options.svgicons2svgfont
     });
@@ -76,6 +76,12 @@ export function createSVG(options: SvgToFontOptions = {}): Promise<CreateSVGResu
     }
 
     const DIST_PATH = path.join(options.dist, options.fontName + ".svg");
+    const fail = (err: Error) => {
+      if (tempDir) fs.removeSync(tempDir);
+      reject(err);
+    };
+    // `pipe` does not forward the errors of the source, for example an SVG that cannot be parsed
+    fontStream.on("error", fail);
     // Setting the font destination
     fontStream.pipe(fs.createWriteStream(DIST_PATH))
       .on("finish", () => {
@@ -84,11 +90,7 @@ export function createSVG(options: SvgToFontOptions = {}): Promise<CreateSVGResu
         log.log(`${color.green('SUCCESS')} ${color.blue_bt('SVG')} font successfully created!\n  ╰┈▶ ${DIST_PATH}`);
         resolve({ unicodeObject: UnicodeObj, multicolorMap });
       })
-      .on("error", (err) => {
-        if (err) {
-          reject(err);
-        }
-      });
+      .on("error", fail);
     icons.forEach(({ filePath, originalName, name }) => {
       if (options.multicolor) {
         const svgContent = fs.readFileSync(filePath, 'utf-8');

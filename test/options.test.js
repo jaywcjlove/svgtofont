@@ -575,6 +575,22 @@ describe('svgtofont options', () => {
     expect(messages).toContain('SvgToFont:CLI:ERR:');
   });
 
+  it.each([
+    ['an SVG cannot be parsed', { multicolor: true }, '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M2 2h20v20H2z"></svg>', /./],
+    ['a name is used twice', { useNameAsUnicode: true, addLigatures: true }, PATH_SVG, /duplicate/],
+    ['getIconUnicode throws', { getIconUnicode: () => { throw new Error('no code'); } }, PATH_SVG, /no code/],
+  ])('rejects when %s', async (_, options, svg, message) => {
+    const root = tempDir();
+    const src = path.join(root, 'svg');
+    const dist = path.join(root, 'dist');
+    await fs.ensureDir(src);
+    await fs.writeFile(path.join(src, 'git.svg'), svg);
+    process.chdir(root);
+
+    await expect(svgtofont({ src, dist, fontName: 'ic', log: false, css: false, ...options })).rejects.toThrow(message);
+    expect(await fs.pathExists(path.join(dist, '.multicolor-tmp'))).toBe(false);
+  }, 10000);
+
   it('rejects when the svg font stream fails', async () => {
     const root = tempDir();
     const src = path.join(root, 'svg');
