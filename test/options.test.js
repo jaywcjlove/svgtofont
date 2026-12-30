@@ -495,6 +495,33 @@ describe('svgtofont options', () => {
     }
   }, 30000);
 
+  it.each([
+    ['without css', undefined],
+    ['without a font size', { fileName: 'icons' }],
+  ])('generates components %s', async (_, css) => {
+    const root = tempDir();
+    const src = path.join(root, 'svg');
+    const dist = path.join(root, 'dist');
+    await fs.ensureDir(src);
+    await fs.writeFile(path.join(src, 'git.svg'), PATH_SVG);
+    process.chdir(root);
+
+    await svgtofont({
+      src,
+      dist,
+      fontName: 'ic',
+      log: false,
+      ...(css && { css }),
+      outSVGReact: true,
+      outSVGVue: true,
+      outSVGReactNative: true,
+    });
+
+    expect(await fs.readFile(path.join(dist, 'react', 'Git.js'), 'utf8')).not.toContain('width=');
+    expect(await fs.readFile(path.join(dist, 'vue', 'Git.js'), 'utf8')).not.toContain('width:');
+    expect(await fs.readFile(path.join(dist, 'reactNative', 'ic.jsx'), 'utf8')).toContain('fontSize: 16,');
+  }, 30000);
+
   it('keeps an explicit website version when package.json also defines one', async () => {
     const root = tempDir();
     const src = path.join(root, 'svg');

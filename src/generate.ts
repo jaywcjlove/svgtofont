@@ -66,7 +66,7 @@ export async function generateReactIcons(options: SvgToFontOptions = {}) {
 
 async function outputReactFile(files: IconFile[], options: SvgToFontOptions = {}) {
   const svgoOptions = options.svgoOptions || {};
-  const fontSizeOpt = typeof options.css !== 'boolean' && options.css.fontSize
+  const fontSizeOpt = typeof options.css === 'object' && options.css.fontSize
   const fontSize = typeof fontSizeOpt === 'boolean' ? (fontSizeOpt === true ? '16px' : '') : fontSizeOpt;
   const fontName = options.classNamePrefix || options.fontName
   return Promise.all(
@@ -138,8 +138,8 @@ export function generateReactNativeIcons(options: SvgToFontOptions = {}, unicode
 }
 
 function outputReactNativeFile(files: IconFile[], options: SvgToFontOptions = {}, unicodeObject: Record<string, string>) {
-  const fontSizeOpt = typeof options.css !== 'boolean' && options.css.fontSize;
-  const fontSize = typeof fontSizeOpt === 'boolean' ? 16 : parseInt(fontSizeOpt);
+  const fontSizeOpt = typeof options.css === 'object' && options.css.fontSize;
+  const fontSize = typeof fontSizeOpt === 'string' ? parseInt(fontSizeOpt) : 16;
   const fontName = options.classNamePrefix || options.fontName
   const iconMap = new Map<string, string>();
   files.map(({ name }) => {
@@ -166,7 +166,7 @@ export async function generateVueIcons(options: SvgToFontOptions = {}) {
 
 async function outputVueFile(files: IconFile[], options: SvgToFontOptions = {}) {
   const svgoOptions = options.svgoOptions || {};
-  const fontSizeOpt = typeof options.css !== 'boolean' && options.css.fontSize
+  const fontSizeOpt = typeof options.css === 'object' && options.css.fontSize
   const fontSize = typeof fontSizeOpt === 'boolean' ? (fontSizeOpt === true ? '16px' : '') : fontSizeOpt;
   const fontName = options.classNamePrefix || options.fontName
   return Promise.all(
