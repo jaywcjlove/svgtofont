@@ -687,6 +687,7 @@ describe('cli', () => {
       });
     }).toThrow(/process.exit/);
     expect(errorSpy).toHaveBeenCalledWith('The directory does not exist!', expect.any(String));
+    expect(process.exit).toHaveBeenCalledWith(1);
   });
 
   it('creates a missing output directory and writes the font', async () => {
@@ -732,5 +733,7 @@ describe('cli', () => {
     }
     expect(logSpy).toHaveBeenCalledWith('SvgToFont:CLI:ERR:', expect.any(Error));
     expect(logSpy).toHaveBeenCalledWith('SvgToFont:ERR:', expect.any(Error));
+    expect(process.exitCode).toBe(1);
+    process.exitCode = undefined;
   }, 30000);
 });
