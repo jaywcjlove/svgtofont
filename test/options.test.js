@@ -532,6 +532,42 @@ describe('svgtofont options', () => {
     expect(html).not.toContain('9.9.9');
   }, 30000);
 
+  it.each([
+    ['icons', 'icons'],
+    ['my-icons', 'MyIcons'],
+    ['24-icons', '_24Icons'],
+  ])('exports a valid React Native component for the font %s', async (fontName, component) => {
+    const root = tempDir();
+    const src = path.join(root, 'svg');
+    const dist = path.join(root, 'dist');
+    await fs.ensureDir(src);
+    await fs.writeFile(path.join(src, 'git.svg'), PATH_SVG);
+    process.chdir(root);
+
+    await svgtofont({ src, dist, fontName, log: false, css: false, outSVGReactNative: true });
+
+    const source = await fs.readFile(path.join(dist, 'reactNative', `${fontName}.jsx`), 'utf8');
+    const types = await fs.readFile(path.join(dist, 'reactNative', `${fontName}.d.ts`), 'utf8');
+    expect(source).toContain(`export const ${component} = (`);
+    expect(source).toContain(`fontFamily: '${fontName}'`);
+    expect(types).toContain(`export declare const ${component}: (props: ${component}Props)`);
+  }, 30000);
+
+  it('uses the font family of the font in the React Native component', async () => {
+    const root = tempDir();
+    const src = path.join(root, 'svg');
+    const dist = path.join(root, 'dist');
+    await fs.ensureDir(src);
+    await fs.writeFile(path.join(src, 'git.svg'), PATH_SVG);
+    process.chdir(root);
+
+    await svgtofont({ src, dist, fontName: 'ic', classNamePrefix: 'icon', log: false, css: false, outSVGReactNative: true });
+
+    const source = await fs.readFile(path.join(dist, 'reactNative', 'icon.jsx'), 'utf8');
+    expect(source).toContain('export const icon = (');
+    expect(source).toContain("fontFamily: 'ic'");
+  }, 30000);
+
   it('skips style output when css and the website are off', async () => {
     const root = tempDir();
     const src = path.join(root, 'svg');
