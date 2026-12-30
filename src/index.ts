@@ -311,7 +311,7 @@ export default async (options: SvgToFontOptions = {}) => {
     const prefix = options.classNamePrefix || options.fontName;
     const infoData: InfoData = {}
 
-    Object.keys(unicodeObject).forEach((name, index, self) => {
+    Object.keys(unicodeObject).forEach((name) => {
       // Skip multicolor layer glyphs from standard CSS generation
       if (multicolorGlyphNames.has(name)) return;
 
@@ -329,10 +329,8 @@ export default async (options: SvgToFontOptions = {}) => {
       } else {
         cssToVars.push(`$${symbolName}: "\\${encodedCodes.toString(16)}";\n`);
         if (options.useCSSVars) {
-          if (index === 0) cssRootVars.push(`:root {\n`)
           cssRootVars.push(`--${symbolName}: "\\${encodedCodes.toString(16)}";\n`);
           cssString.push(`.${symbolName}::before { content: var(--${symbolName}); }\n`);
-          if (index === self.length - 1) cssRootVars.push(`}\n`)
         } else {
           cssString.push(`.${symbolName}::before { content: "\\${encodedCodes.toString(16)}"; }\n`);
         }
@@ -408,8 +406,8 @@ export default async (options: SvgToFontOptions = {}) => {
       }
     }
 
-    if (options.useCSSVars) {
-      cssString = [...cssRootVars, ...cssString]
+    if (cssRootVars.length > 0) {
+      cssString = [':root {\n', ...cssRootVars, '}\n', ...cssString]
     }
 
     if (options.generateInfoData) {

@@ -397,6 +397,23 @@ describe('svgtofont options', () => {
     expect(messages.some((message) => String(message).includes('SUCCESS'))).toBe(true);
   }, 30000);
 
+  it('closes the css variables block when the first or last icon is multicolor', async () => {
+    const root = tempDir();
+    const src = path.join(root, 'svg');
+    const dist = path.join(root, 'dist');
+    await fs.ensureDir(src);
+    await fs.writeFile(path.join(src, 'a.svg'), HEART_SVG);
+    await fs.writeFile(path.join(src, 'b.svg'), PATH_SVG);
+    await fs.writeFile(path.join(src, 'c.svg'), HEART_SVG);
+    process.chdir(root);
+
+    await svgtofont({ src, dist, fontName: 'ic', log: false, css: true, multicolor: true, useCSSVars: true });
+
+    const css = await fs.readFile(path.join(dist, 'ic.css'), 'utf8');
+    expect(css).toMatch(/:root {\n--ic-b: "\\ea03";\n}\n/);
+    expect(css.split('{')).toHaveLength(css.split('}').length);
+  }, 30000);
+
   it('turns website output on when css is disabled and drops excluded formats', async () => {
     const root = tempDir();
     const src = path.join(root, 'svg');
