@@ -190,7 +190,7 @@ async function outputVueFile(files: IconFile[], options: SvgToFontOptions = {}) 
       });
       const str: string[] = (pathData.data.match(/ d="[^"]+"/g) || []).map(s => s.slice(3));
       const outDistPath = path.join(options.dist, 'vue', `${name}.js`);
-      const pathStrings = str.map((d, i) => `<path d=${d} fillRule="evenodd" />`);
+      const pathStrings = str.map((d, i) => `<path d=${d} fill-rule="evenodd" />`);
       const comName = isNaN(Number(name.charAt(0))) ? name : toPascalCase(fontName) + name;
       fs.outputFileSync(outDistPath, vueSource(comName, fontSize, fontName, pathStrings.join(',\n')));
       fs.outputFileSync(outDistPath.replace(/\.js$/, '.d.ts'), vueTypeSource(comName));

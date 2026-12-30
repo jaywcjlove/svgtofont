@@ -380,6 +380,9 @@ describe('svgtofont options', () => {
     expect(digit).toContain('export const Icon24');
     expect(vue).toContain("width: '18px'");
     expect(vue).toContain('h(\'path\'');
+    // Vue sets the attribute as it is written, React needs `fillRule`
+    expect(vue).toContain('"fill-rule": "evenodd"');
+    expect(react).toContain('fillRule="evenodd"');
     expect(native).toContain('fontSize: 18');
     expect(native).toContain('"_24"');
 
