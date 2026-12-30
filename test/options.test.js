@@ -532,6 +532,35 @@ describe('svgtofont options', () => {
     expect(vue).not.toContain('width:');
   }, 30000);
 
+  it('keeps the viewBox of an icon in generated components', async () => {
+    const root = tempDir();
+    const src = path.join(root, 'svg');
+    const dist = path.join(root, 'dist');
+    await fs.ensureDir(src);
+    const icon = (attributes) => `<svg xmlns="http://www.w3.org/2000/svg" ${attributes}><path d="M2 2h20v20H2z"/></svg>`;
+    await fs.writeFile(path.join(src, 'large.svg'), icon('viewBox="0 -2 256, 245"'));
+    await fs.writeFile(path.join(src, 'sized.svg'), icon('width="24" height="32px"'));
+    await fs.writeFile(path.join(src, 'relative.svg'), icon('width="100%" height="100%"'));
+    process.chdir(root);
+
+    await svgtofont({
+      src,
+      dist,
+      fontName: 'ic',
+      log: false,
+      css: false,
+      outSVGReact: true,
+      outSVGVue: true,
+      svgoOptions: { plugins: ['removeViewBox'] },
+    });
+
+    const viewBoxes = { Large: '0 -2 256 245', Sized: '0 0 24 32', Relative: '0 0 20 20' };
+    for (const [name, viewBox] of Object.entries(viewBoxes)) {
+      expect(await fs.readFile(path.join(dist, 'react', `${name}.js`), 'utf8')).toContain(`viewBox="${viewBox}"`);
+      expect(await fs.readFile(path.join(dist, 'vue', `${name}.js`), 'utf8')).toContain(`viewBox: '${viewBox}'`);
+    }
+  }, 30000);
+
   it('uses a boolean font size for generated components', async () => {
     const root = tempDir();
     const src = path.join(root, 'svg');
