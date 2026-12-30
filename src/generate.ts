@@ -99,11 +99,11 @@ async function outputReactFile(files: IconFile[], options: SvgToFontOptions = {}
   );
 }
 
-const reactNativeSource = (fontName: string, defaultSize: number, iconMap: Map<string,string>) => `import { Text } from 'react-native';
+const reactNativeSource = (name: string, fontName: string, defaultSize: number, iconMap: Map<string,string>) => `import { Text } from 'react-native';
 
 const icons = ${JSON.stringify(Object.fromEntries(iconMap))};
 
-export const ${fontName} = ({iconName, ...rest}) => {
+export const ${name} = ({iconName, ...rest}) => {
   return (<Text style={{fontFamily: '${fontName}', fontSize: ${defaultSize}, color: '#000000', ...rest}}>
     {icons[iconName]}
   </Text>);
@@ -146,8 +146,10 @@ function outputReactNativeFile(files: IconFile[], options: SvgToFontOptions = {}
     iconMap.set(name, unicodeObject[name])
   });
   const outDistPath = path.join(options.dist, 'reactNative', `${fontName}.jsx`);
-  const comName = isNaN(Number(fontName.charAt(0))) ? fontName : toPascalCase(fontName) + name;
-  fs.outputFileSync(outDistPath, reactNativeSource(comName, fontSize, iconMap));
+  let comName = fontName;
+  // Names like `my-icons` or `24icons` are fine for a font, but not for an export
+  if (!/^[A-Za-z_$][\w$]*$/.test(fontName)) comName = toPascalCase(fontName).replace(/^\d/, '_$&');
+  fs.outputFileSync(outDistPath, reactNativeSource(comName, options.fontName, fontSize, iconMap));
   fs.outputFileSync(outDistPath.replace(/\.jsx$/, '.d.ts'), reactNativeTypeSource(comName, iconMap));
 }
 
