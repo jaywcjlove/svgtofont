@@ -36,7 +36,7 @@ const outputPath = path.resolve(process.cwd(), argv.output);
 
 if (!FS.pathExistsSync(sourcesPath)) {
   log.error('The directory does not exist!', sourcesPath);
-  process.exit();
+  process.exit(1);
 }
 
 if (!FS.pathExistsSync(outputPath)) {
@@ -63,4 +63,5 @@ svgtofont({
   log.log('done!');
 }).catch((err) => {
   log.log('SvgToFont:ERR:', err);
+  process.exitCode = 1;
 });
