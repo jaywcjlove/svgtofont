@@ -330,6 +330,31 @@ describe('svgtofont options', () => {
     }
   }, 30000);
 
+  it('continues at the start unicode that getIconUnicode returns', async () => {
+    const root = tempDir();
+    const src = path.join(root, 'svg');
+    const dist = path.join(root, 'dist');
+    await fs.ensureDir(src);
+    for (const name of ['a', 'b', 'c', 'd', 'e']) await fs.writeFile(path.join(src, `${name}.svg`), PATH_SVG);
+    process.chdir(root);
+
+    const info = await svgtofont({
+      src,
+      dist,
+      fontName: 'ic',
+      log: false,
+      css: false,
+      getIconUnicode: (name, unicode, startUnicode) => {
+        if (name === 'a') return [unicode, startUnicode + 1];
+        if (name === 'b') return [unicode, 0xeb00];
+        if (name === 'c') return ['A', startUnicode];
+        return [unicode, startUnicode];
+      },
+    });
+
+    expect(Object.values(info).map((icon) => icon.encodedCode)).toEqual(['\\ea01', '\\ea02', '\\41', '\\eb00', '\\eb01']);
+  }, 30000);
+
   it('builds multicolor icons, components, and a demo site', async () => {
     const root = tempDir();
     const src = path.join(root, 'svg');

@@ -46,10 +46,9 @@ export function createSVG(options: SvgToFontOptions = {}): Promise<CreateSVGResu
       const [_curUnicode, _startUnicode] = options.getIconUnicode
         ? (options.getIconUnicode(originalName, curUnicode, startUnicode) || [curUnicode]) : [curUnicode];
 
-      if (_startUnicode) startUnicode = _startUnicode;
-
       const unicode: string[] = [_curUnicode];
-      if (curUnicode === _curUnicode && (!_startUnicode || startUnicode === _startUnicode)) startUnicode++;
+      if (_startUnicode && _startUnicode !== startUnicode) startUnicode = _startUnicode;
+      else if (curUnicode === _curUnicode) startUnicode++;
 
       UnicodeObj[name] = unicode[0];
       if (!!options.useNameAsUnicode) {
